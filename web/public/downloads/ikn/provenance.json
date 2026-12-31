@@ -6,7 +6,7 @@
   "torch": "2.16.0+cpu",
   "numpy": "2.5.3"
  },
- "analysis_time": "2026-12-31T05:11:44Z",
+ "analysis_time": "2026-12-31T08:02:29Z",
  "aoi": {
   "type": "Polygon",
   "coordinates": [
@@ -626,6 +626,7 @@
      "tile_cloud_pct": 45.171415,
      "aoi_clear_fraction": 0.9964,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/1/S2A_50MMD_20220117_0_L2A"
     },
     {
@@ -636,6 +637,7 @@
      "tile_cloud_pct": 46.170086,
      "aoi_clear_fraction": 0.984,
      "dn_offset_removed": 1000,
+     "dn_offset_flagged": 1000,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/2/S2A_50MMD_20220226_0_L2A"
     },
     {
@@ -645,7 +647,8 @@
      "processing_baseline": "04.00",
      "tile_cloud_pct": 61.484945,
      "aoi_clear_fraction": 0.8612,
-     "dn_offset_removed": 1000,
+     "dn_offset_removed": 0,
+     "dn_offset_flagged": 1000,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/10/S2A_50MMD_20221014_0_L2A"
     },
     {
@@ -656,6 +659,7 @@
      "tile_cloud_pct": 50.507236,
      "aoi_clear_fraction": 0.8431,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/5/S2B_50MMD_20220522_0_L2A"
     },
     {
@@ -666,6 +670,7 @@
      "tile_cloud_pct": 46.801764,
      "aoi_clear_fraction": 0.6602,
      "dn_offset_removed": 1000,
+     "dn_offset_flagged": 1000,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/ME/2022/2/S2A_50MME_20220226_0_L2A"
     },
     {
@@ -676,6 +681,7 @@
      "tile_cloud_pct": 62.294573,
      "aoi_clear_fraction": 0.638,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/6/S2A_50MMD_20220616_0_L2A"
     },
     {
@@ -686,6 +692,7 @@
      "tile_cloud_pct": 37.268373,
      "aoi_clear_fraction": 0.6336,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/4/S2B_50MMD_20220412_0_L2A"
     },
     {
@@ -696,6 +703,7 @@
      "tile_cloud_pct": 35.588205,
      "aoi_clear_fraction": 0.6293,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/10/S2A_50MMD_20221004_0_L2A"
     },
     {
@@ -706,6 +714,7 @@
      "tile_cloud_pct": 54.556483,
      "aoi_clear_fraction": 0.6076,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/4/S2A_50MMD_20220407_0_L2A"
     },
     {
@@ -716,6 +725,7 @@
      "tile_cloud_pct": 11.270432,
      "aoi_clear_fraction": 0.5818,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/ME/2022/1/S2A_50MME_20220117_0_L2A"
     },
     {
@@ -726,6 +736,7 @@
      "tile_cloud_pct": 42.655838,
      "aoi_clear_fraction": 0.568,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/11/S2B_50MMD_20221128_0_L2A"
     },
     {
@@ -736,6 +747,7 @@
      "tile_cloud_pct": 53.462058,
      "aoi_clear_fraction": 0.5482,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/ME/2022/10/S2A_50MME_20221014_0_L2A"
     },
     {
@@ -746,6 +758,7 @@
      "tile_cloud_pct": 66.055125,
      "aoi_clear_fraction": 0.508,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/MD/2022/6/S2B_50MMD_20220611_0_L2A"
     },
     {
@@ -756,6 +769,7 @@
      "tile_cloud_pct": 57.145351,
      "aoi_clear_fraction": 0.4583,
      "dn_offset_removed": 0,
+     "dn_offset_flagged": 0,
      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/M/ME/2022/10/S2A_50MME_20221004_0_L2A"
     }
    ],
@@ -767,7 +781,7 @@
     "height": 1200,
     "res": 10.0
    },
-   "created": "2026-12-31T03:43:27Z"
+   "created": "2026-12-31T07:58:28Z"
   },
   "2023": {
    "stac_api": "https://earth-search.aws.element84.com/v1",

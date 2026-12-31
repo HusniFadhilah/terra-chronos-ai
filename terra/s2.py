@@ -63,6 +63,14 @@ def dn_offset(item):
     return 1000 if baseline >= 4 and not p.get("earthsearch:boa_offset_applied") else 0
 
 
+def offset_present(dn, valid, off):
+    """The catalogue flag `earthsearch:boa_offset_applied` is wrong for some items, so check the pixels.
+
+    With the +`off` offset still in the data almost no valid pixel lies clearly below it."""
+    v = dn[valid & (dn > 0)]
+    return v.size == 0 or float(np.percentile(v, 1)) >= 0.9 * off
+
+
 def rank(items, grid, workers=12):
     """Score each scene by the clear fraction INSIDE the AOI (from SCL), not the tile cloud %."""
     shape = (max(1, grid.height // 8), max(1, grid.width // 8))
@@ -94,14 +102,16 @@ def composite(grid, start, end, max_scenes=10, max_cloud=70, workers=12):
         arr = np.stack([read(it.assets[b].href, grid) for b in BAND_NAMES])
         valid = ~np.isin(scl, BAD_SCL) & (arr > 0).all(axis=0)
         off = dn_offset(it)
+        if off and not offset_present(arr[BAND_NAMES.index("red")], valid, off):
+            off = 0
         if off:
             arr = np.clip(arr.astype("int32") - off, 1, 65535).astype("uint16")
-        return arr, valid
+        return arr, valid, off
 
     with ThreadPoolExecutor(min(4, workers)) as ex:
         loaded = list(ex.map(load, chosen))
-    stack = np.stack([a for a, _ in loaded])          # [T,B,H,W]
-    valid = np.stack([v for _, v in loaded])          # [T,H,W]
+    stack = np.stack([a for a, _, _ in loaded])       # [T,B,H,W]
+    valid = np.stack([v for _, v, _ in loaded])       # [T,H,W]
     count = valid.sum(axis=0).astype("uint8")
     out = np.zeros(stack.shape[1:], "uint16")
     for r0 in range(0, grid.height, 128):             # chunked to bound memory
@@ -119,7 +129,7 @@ def composite(grid, start, end, max_scenes=10, max_cloud=70, workers=12):
         scenes=[dict(id=it.id, datetime=it.properties["datetime"], platform=it.properties.get("platform"),
                      processing_baseline=it.properties.get("s2:processing_baseline"),
                      tile_cloud_pct=it.properties.get("eo:cloud_cover"), aoi_clear_fraction=round(c, 4),
-                     dn_offset_removed=dn_offset(it), href=it.assets["red"].href.rsplit("/", 1)[0])
-                for it, c, _ in chosen],
+                     dn_offset_removed=off, dn_offset_flagged=dn_offset(it), href=it.assets["red"].href.rsplit("/", 1)[0])
+                for (it, c, _), (_, _, off) in zip(chosen, loaded)],
     )
     return out, count, prov

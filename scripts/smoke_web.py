@@ -12,9 +12,11 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto("http://127.0.0.1:3100/", wait_until="networkidle"); pg.wait_for_timeout(5000)
     pg.screenshot(path=shots / "map.png")
-    for name in ("Perubahan", "Validasi", "Ekspor", "Data", "Wayback"):
-        pg.get_by_role("button", name=name, exact=True).click(); pg.wait_for_timeout(3000)
-        pg.screenshot(path=shots / f"{name}.png")
+    for space, tools in (("Perubahan", ("Dua tanggal",)), ("Validasi", ("Akurasi",)), ("Hasil", ("Ekspor", "Data")), ("Jelajah", ("Wayback",))):
+        pg.get_by_role("tab", name=space, exact=True).click()
+        for name in tools:
+            pg.get_by_role("button", name=name, exact=True).click(); pg.wait_for_timeout(3000)
+            pg.screenshot(path=shots / f"{name}.png")
     pg.get_by_role("button", name="Piksel", exact=True).click()
     pg.mouse.click(500, 500); pg.wait_for_timeout(3000); pg.screenshot(path=shots / "pixel.png")
     pg.get_by_role("button", name="Swipe", exact=True).click(); pg.wait_for_timeout(5000); pg.screenshot(path=shots / "swipe.png")

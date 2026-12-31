@@ -6,7 +6,7 @@
   "torch": "2.16.0+cpu",
   "numpy": "2.5.3"
  },
- "analysis_time": "2026-12-31T05:13:27Z",
+ "analysis_time": "2026-12-31T08:04:00Z",
  "aoi": {
   "type": "Polygon",
   "coordinates": [

@@ -85,5 +85,11 @@ export function stratifiedEstimate(samples: { map: number; ref: number }[], mapH
     }
     return { ha: p * total, ci95: 1.96 * Math.sqrt(v) * total };
   });
-  return { oa, oaCi95: 1.96 * Math.sqrt(varOa), area, coveredAreaFraction: covered };
+  // user's (precision) and producer's (recall) accuracy, area-weighted
+  const users = Array.from({ length: N_CLASSES }, (_, k) => (rows[k] >= 2 ? n[k][k] / rows[k] : null));
+  const producers = Array.from({ length: N_CLASSES }, (_, k) => {
+    const ref = area[k].ha / (total || 1);
+    return ref > 0 && W[k] ? (W[k] * n[k][k]) / rows[k] / ref : null;
+  });
+  return { oa, oaCi95: 1.96 * Math.sqrt(varOa), area, coveredAreaFraction: covered, users, producers };
 }

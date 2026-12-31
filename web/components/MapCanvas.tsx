@@ -11,6 +11,7 @@ export type Props = {
   terrain?: number | null;              // vertical exaggeration; null = 2D
   line?: [number, number][];            // measurement / AOI / profile geometry
   closed?: boolean;
+  dots?: boolean;                       // draw vertex markers (measuring), off for outlines
   marker?: [number, number] | null;
   onClick?: (lon: number, lat: number) => void;
   onMap?: (m: maplibregl.Map) => void;
@@ -94,7 +95,8 @@ export default function MapCanvas(p: Props) {
     if (pts.length > 1) features.push({ type: "Feature", properties: {},
       geometry: { type: "LineString", coordinates: p.closed ? [...pts, pts[0]] : pts } });
     (map.current!.getSource("line") as maplibregl.GeoJSONSource).setData({ type: "FeatureCollection", features });
-  }, [ready, p.line, p.closed]);
+    map.current!.setLayoutProperty("pts", "visibility", p.dots === false ? "none" : "visible");
+  }, [ready, p.line, p.closed, p.dots]);
 
   useEffect(() => {
     marker.current?.remove();

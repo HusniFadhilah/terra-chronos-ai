@@ -76,6 +76,13 @@ async function readBand(href: string, g: WebGrid, epsg: number, pool: Pool) {
   return out;
 }
 
+/** The catalogue's offset flag is wrong for some items, so check the pixels before subtracting. */
+function offsetPresent(dn: Uint16Array, scl: Uint16Array, off: number) {
+  let n = 0, below = 0;
+  for (let i = 0; i < dn.length; i++) if (dn[i] > 0 && !BAD.has(scl[i])) { n++; if (dn[i] < 0.9 * off) below++; }
+  return below <= 0.01 * n;
+}
+
 async function composite(g: WebGrid, items: any[], maxScenes: number, pool: Pool, log: (s: string) => void) {
   const epsgOf = (it: any) => it.properties["proj:epsg"] ?? Number(String(it.properties["proj:code"]).split(":")[1]);
   const used: { it: any; scl: Uint16Array; bands: Uint16Array[]; clear: number }[] = [];
@@ -90,7 +97,8 @@ async function composite(g: WebGrid, items: any[], maxScenes: number, pool: Pool
     log(`  ${it.properties.datetime.slice(0, 10)} · jernih ${(100 * clear).toFixed(0)}%`);
     const bands = await Promise.all(ASSETS.map((a) => readBand(it.assets[a].href, g, epsg, pool)));
     const p = it.properties;
-    const off = Number(p["s2:processing_baseline"]) >= 4 && !p["earthsearch:boa_offset_applied"] ? 1000 : 0;
+    const flagged = Number(p["s2:processing_baseline"]) >= 4 && !p["earthsearch:boa_offset_applied"] ? 1000 : 0;
+    const off = flagged && offsetPresent(bands[ASSETS.indexOf("red")], scl, flagged) ? flagged : 0;
     if (off) for (const b of bands) for (let i = 0; i < b.length; i++) if (b[i]) b[i] = Math.max(1, b[i] - off);
     used.push({ it, scl, bands, clear });
   }

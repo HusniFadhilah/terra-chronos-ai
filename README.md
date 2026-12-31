@@ -11,7 +11,14 @@ Case studies: Semarang, IKN (East Kalimantan), Dieng Plateau, coastal Demak, Jak
 - Change between any two years with confidence and persistence filters, transition matrix, Sankey, areas in hectares
 - Map with swipe, timeline, spectral indices, pixel inspector, 3D terrain, measurement and elevation profile
 - Analysis of a new small AOI directly in the browser (ONNX), no server or API key
-- Stratified-sampling accuracy assessment tool; exports (GeoTIFF/COG, GeoJSON, GPKG, Shapefile, GeoParquet, CSV, Excel, STAC, PNG, printable report)
+- Change events from the yearly series (location, interval, before/after crops, your review status)
+- Landscape ecology metrics with configurable mapping unit and edge depth
+- Land surface temperature and surface urban heat island from Landsat 8/9 (case studies)
+- Scene quality reports and between-year radiometric / geometric consistency
+- Stratified-sampling accuracy assessment with area-adjusted estimates; field observations stored on the device
+- Publication map (PNG with scale bar, north arrow, legend); exports (GeoTIFF/COG, GeoJSON, GPKG, Shapefile, GeoParquet, CSV, Excel, STAC, printable report)
+
+Status of every requested capability: `docs/feature-matrix.md` (Indonesian).
 
 ## Read this before using the numbers
 - Maps are **model estimates**. Accuracy figures are **agreement with ESA WorldCover**, not field accuracy. See `docs/validation.md`.
@@ -19,13 +26,12 @@ Case studies: Semarang, IKN (East Kalimantan), Dieng Plateau, coastal Demak, Jak
 - Land cover is not land use.
 
 ## Not implemented
-Sentinel-1, Landsat, PIKSEL, Planet, OpenAerialMap and Vantor integrations; transformer/foundation models and SAM;
-brush/polygon annotation and active learning; deep change-detection or time-series models; forecasting;
-CesiumJS; PostGIS; a temporary-water class.
+Sentinel-1 (flood), hydrology, carbon, coastal shoreline, soil and parcel analysis, forecasting and scenarios,
+monitoring alerts, AI assistant, multi-user workspaces, CesiumJS, PostGIS, foundation models and SAM.
 
 ## Layout
 `terra/` library · `scripts/` pipeline · `api/` FastAPI · `web/` Next.js app · `models/` checkpoints and metrics ·
-`notebooks/` · `docs/` (data audit, validation, deployment) · `tests/`
+`notebooks/` · `docs/` (feature matrix, data audit, validation, deployment) · `tests/`
 
 ## Run
 See `docs/deployment.md`. Tests: `pytest -q` and `cd web && npm test`.
