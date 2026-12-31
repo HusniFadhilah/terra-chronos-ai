@@ -1,0 +1,11 @@
+# Vercel hanya membangun aplikasi web statis (web/). Backend Python tidak ikut,
+# karena dependensinya (PyTorch, GDAL) melampaui batas ukuran fungsi Vercel.
+/api
+/terra
+/scripts
+/tests
+/notebooks
+/models
+/data
+/requirements.txt
+/Dockerfile
