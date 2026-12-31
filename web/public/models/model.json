@@ -1,0 +1,1 @@
+{"files": ["unet_11.onnx", "unet_23.onnx", "unet_47.onnx"], "temperature": 0.85, "tile": 256, "margin": 16, "input": "8-band reflectance B02,B03,B04,B05,B08,B8A,B11,B12"}

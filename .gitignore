@@ -1,0 +1,9 @@
+/data/
+models/*.joblib
+node_modules/
+.next/
+web/out/
+__pycache__/
+*.log
+.pytest_cache/
+web/tsconfig.tsbuildinfo

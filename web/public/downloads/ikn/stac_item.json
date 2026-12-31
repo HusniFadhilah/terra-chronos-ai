@@ -1,0 +1,79 @@
+{
+ "type": "Feature",
+ "stac_version": "1.0.0",
+ "id": "terra-chronos-ikn",
+ "bbox": [
+  116.65099083543146,
+  -1.0292121188033219,
+  116.75885535819879,
+  -0.9206366548478488
+ ],
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     116.65099083543146,
+     -0.9206366548478488
+    ],
+    [
+     116.75885535819879,
+     -0.9206366548478488
+    ],
+    [
+     116.75885535819879,
+     -1.0292121188033219
+    ],
+    [
+     116.65099083543146,
+     -1.0292121188033219
+    ],
+    [
+     116.65099083543146,
+     -0.9206366548478488
+    ]
+   ]
+  ]
+ },
+ "links": [],
+ "properties": {
+  "datetime": null,
+  "start_datetime": "2019-01-01T00:00:00Z",
+  "end_datetime": "2026-12-31T23:59:59Z",
+  "license": "CC-BY-4.0"
+ },
+ "assets": {
+  "landcover_2019": {
+   "href": "landcover_2019.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  },
+  "landcover_2020": {
+   "href": "landcover_2020.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  },
+  "landcover_2021": {
+   "href": "landcover_2021.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  },
+  "landcover_2022": {
+   "href": "landcover_2022.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  },
+  "landcover_2023": {
+   "href": "landcover_2023.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  },
+  "landcover_2024": {
+   "href": "landcover_2024.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  },
+  "landcover_2025": {
+   "href": "landcover_2025.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  },
+  "landcover_2026": {
+   "href": "landcover_2026.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+  }
+ }
+}
