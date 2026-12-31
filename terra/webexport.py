@@ -25,7 +25,10 @@ def web_grid(grid):
 
 
 def warp(arr, grid, wg, resampling=Resampling.nearest, nodata=0, factor=1):
-    """arr [H,W] on the UTM grid -> 3857 grid (factor>1 = coarser output pixels)."""
+    """arr [H,W] on the UTM grid -> 3857 grid (factor>1 = coarser output pixels).
+
+    GDAL rewrites source values equal to `nodata` (0 becomes 1), so masks and class codes need a nodata they never use.
+    """
     dst = np.full((wg["height"] // factor, wg["width"] // factor), nodata, arr.dtype)
     reproject(arr, dst, src_transform=grid.transform, src_crs=f"EPSG:{grid.epsg}",
               dst_transform=from_origin(wg["x0"], wg["y0"], wg["res"] * factor, wg["res"] * factor),

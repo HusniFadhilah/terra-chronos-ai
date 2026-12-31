@@ -1,4 +1,6 @@
 "use client";
+import CoastPanel from "./CoastPanel";
+import WaterPanel from "./WaterPanel";
 import type maplibregl from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { areas, changeMask, INDICES, N_CLASSES, pixelHa } from "../lib/analysis";
@@ -30,7 +32,7 @@ type Tool = "inspect" | "distance" | "area" | "profile" | "box";
 const SPACES = [
   ["explore", "Jelajah", "Explore", [["map", "Peta", "Map"], ["pixel", "Piksel", "Pixel"], ["wayback", "Wayback", "Wayback"], ["aoi", "AOI bebas", "Any AOI"]]],
   ["changes", "Perubahan", "Change", [["change", "Dua tanggal", "Two dates"], ["events", "Peristiwa", "Events"]]],
-  ["environment", "Lingkungan", "Environment", [["landscape", "Lanskap", "Landscape"], ["thermal", "Suhu", "Heat"]]],
+  ["environment", "Lingkungan", "Environment", [["landscape", "Lanskap", "Landscape"], ["thermal", "Suhu", "Heat"], ["coast", "Pantai", "Coast"], ["water", "Genangan", "Water"]]],
   ["verify", "Validasi", "Verify", [["valid", "Akurasi", "Accuracy"], ["field", "Lapangan", "Field"], ["quality", "Mutu citra", "Image quality"]]],
   ["output", "Hasil", "Output", [["export", "Ekspor", "Export"], ["about", "Data", "Data"]]],
 ] as const;
@@ -69,6 +71,10 @@ export default function App() {
   const [fragment, setFragment] = useState<string | null>(null);
   const [ring, setRing] = useState<[number, number][] | null>(null);
   const thermal = useThermal(ds);
+  const [extra, setExtra] = useState<{ url: string | null; lines: GeoJSON.FeatureCollection | null }>({ url: null, lines: null });
+  const onLayers = useCallback((url: string | null, lines: GeoJSON.FeatureCollection | null) => setExtra({ url, lines }), []);
+  const extraTab = tab === "coast" || tab === "water";
+  useEffect(() => { if (extraTab) setMode("rgb"); }, [extraTab]);   // overlays are read against true colour
   const space = SPACES.find((w) => w[3].some((x) => x[0] === tab)) ?? SPACES[0];
 
   useEffect(() => { document.documentElement.dataset.theme = light ? "light" : "dark"; }, [light]);
@@ -160,9 +166,10 @@ export default function App() {
     const out = [];
     if (lb && !release) out.push({ id: "rgb", url: lb.rgbUrl, opacity: 1 });
     if (fragment && tab === "landscape") out.push({ id: "overlay", url: fragment, opacity });
+    else if (extraTab) { if (extra.url) out.push({ id: "overlay", url: extra.url, opacity }); }
     else if (overlay) out.push({ id: "overlay", url: overlay, opacity });
     return out;
-  }, [lb, overlay, fragment, tab, opacity, release]);
+  }, [lb, overlay, fragment, tab, opacity, release, extra, extraTab]);
 
   const shape: [number, number][] = ring && tab === "events" ? ring : box ? [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]] : line;
   const measure = tool === "distance" && line.length > 1 ? `${fmt(line.slice(1).reduce((s, p, i) => s + haversine(line[i], p), 0) / 1000, 2)} km`
@@ -222,7 +229,7 @@ export default function App() {
     </div>
     <div className="main">
       {swipe && ds && la && lb ? <Swipe ds={ds} classes={classes} a={la} b={lb} mode={mode} hidden={hidden} threshold={threshold} opacity={opacity} wayback={swipe.kind === "wayback" ? swipe : null} /> :
-        <MapCanvas center={center} corners={ds?.grid.corners} images={images} tiles={release?.tiles} terrain={terrain ? exag : null} line={shape} closed={!!box || tool === "area" || shape === ring} dots={shape !== ring}
+        <MapCanvas center={center} corners={ds?.grid.corners} images={images} tiles={release?.tiles} terrain={terrain ? exag : null} line={shape} closed={!!box || tool === "area" || shape === ring} dots={shape !== ring} geo={extraTab ? extra.lines : null}
           marker={points.length ? points[points.length - 1] : null} onClick={click} onMap={onMain}>
           {ds && <div className="float" style={{ left: 8, top: 8, maxWidth: 230, fontSize: 12 }}>
             {release ? <b>Wayback {release.date}</b> : <><b>Sentinel-2 {year}</b> · 10 m<br />{(() => { const d = ds.perYear.find((p) => p.year === year)?.scenes.map((s) => s.datetime.slice(0, 10)).sort(); return d ? <span className="muted">{t("komposit", "composite")} {d[0]} – {d[d.length - 1]}</span> : null; })()}</>}
@@ -244,7 +251,7 @@ export default function App() {
           <div className="flex flex-wrap gap-1 mt-1 text-xs">{space[3].map(([k, i, e]) => <button key={k} className="px-2 py-1" style={{ borderBottom: `2px solid ${tab === k ? "var(--gold)" : "transparent"}` }} onClick={() => setTab(k)}>{t(i, e)}</button>)}</div>
         </nav>
         {!ds && <p>{t("Memuat data…", "Loading data…")}</p>}
-        {ds && ["map", "pixel", "change", "landscape", "thermal", "quality", "valid", "field"].includes(tab) && <div className="flex flex-wrap items-center gap-2">
+        {ds && ["map", "pixel", "change", "landscape", "thermal", "water", "quality", "valid", "field"].includes(tab) && <div className="flex flex-wrap items-center gap-2">
           <label>{t("Sebelum", "Before")} <select className="field" value={yearA} onChange={(e) => setYearA(+e.target.value)}>{ds.years.map((y) => <option key={y}>{y}</option>)}</select></label>
           <label>{t("Sesudah", "After")} <select className="field" value={year} onChange={(e) => setYear(+e.target.value)}>{ds.years.map((y) => <option key={y}>{y}</option>)}</select></label>
           <button className={`btn ${playing ? "on" : ""}`} onClick={() => setPlaying(!playing)}>{playing ? "⏸" : "▶"} {t("Animasi", "Animate")}</button>
@@ -273,6 +280,8 @@ export default function App() {
         {ds && tab === "events" && <EventsPanel ds={ds} classes={classes} onShow={(r, c, e) => { setRing(r); setSwipe(null); setRelease(null); setYearA(e.last_before); setYear(e.first_after); setMode("rgb"); setCenter(c); mapRef.current?.jumpTo({ center: c, zoom: 15 }); }} />}
         {ds && tab === "landscape" && <LandscapePanel key={ds.id} ds={ds} classes={classes} layer={lb} onOverlay={setFragment} />}
         {ds && tab === "thermal" && <ThermalPanel ds={ds} classes={classes} data={thermal} year={year} showing={mode === "heat"} onShow={() => { setSwipe(null); setRelease(null); setMode(mode === "heat" ? "class" : "heat"); }} />}
+        {ds && tab === "coast" && <CoastPanel ds={ds} onLayers={onLayers} onGoto={(p) => { setCenter(p); setSwipe(null); mapRef.current?.jumpTo({ center: p, zoom: 15 }); }} />}
+        {ds && tab === "water" && <WaterPanel ds={ds} year={year} onLayers={onLayers} />}
         {ds && tab === "quality" && <QualityPanel ds={ds} year={year} />}
         {ds && tab === "field" && <FieldPanel ds={ds} classes={classes} layer={lb} point={points[points.length - 1] ?? null} onGoto={(p) => { setCenter(p); setPoints([p]); setSwipe(null); mapRef.current?.jumpTo({ center: p, zoom: 16 }); }} />}
         {tab === "about" && <About />}
@@ -287,11 +296,12 @@ export default function App() {
         <li>Copernicus Sentinel-2 L2A: <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">AWS Open Data / Element 84</a></li>
         <li><a href="https://esa-worldcover.org">ESA WorldCover</a> 2020/2021, CC BY 4.0 ({t("label lemah untuk latih dan uji", "weak labels for training and testing")})</li>
         <li>USGS Landsat 8/9 Collection 2 Level-2 ({t("suhu permukaan, lewat Microsoft Planetary Computer", "surface temperature, via Microsoft Planetary Computer")})</li>
+        <li>Copernicus Sentinel-1 RTC ({t("radar, lewat Microsoft Planetary Computer", "radar, via Microsoft Planetary Computer")})</li>
         <li><a href="https://livingatlas.arcgis.com/wayback/">Esri Wayback</a> ({t("tampilan saja", "display only")})</li>
         <li>AWS Terrain Tiles (SRTM, {t("dan lainnya", "and others")})</li>
       </ul>
       <h2>{t("Belum tersedia", "Not yet available")}</h2>
-      <p className="muted">Sentinel-1 SAR, PIKSEL, Planet, OpenAerialMap, Maxar, CesiumJS, {t("banjir, hidrologi, karbon, pesisir, ramalan, skenario, pemantauan otomatis, model fondasi. Lihat matriks fitur di repositori.", "flood, hydrology, carbon, coastal, forecasting, scenarios, automated monitoring, foundation models. See the feature matrix in the repository.")}</p>
+      <p className="muted">PIKSEL, Planet, OpenAerialMap, Maxar, CesiumJS, {t("peta banjir terverifikasi, hidrologi, karbon, ramalan, skenario, pemantauan otomatis, model fondasi. Lihat matriks fitur di repositori.", "verified flood mapping, hydrology, carbon, forecasting, scenarios, automated monitoring, foundation models. See the feature matrix in the repository.")}</p>
     </div>);
   }
 }

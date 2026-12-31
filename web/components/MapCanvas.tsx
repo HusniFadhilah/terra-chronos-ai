@@ -13,6 +13,7 @@ export type Props = {
   closed?: boolean;
   dots?: boolean;                       // draw vertex markers (measuring), off for outlines
   marker?: [number, number] | null;
+  geo?: GeoJSON.FeatureCollection | null;   // extra lines, coloured by their "color" property
   onClick?: (lon: number, lat: number) => void;
   onMap?: (m: maplibregl.Map) => void;
 
@@ -54,6 +55,8 @@ export default function MapCanvas(p: Props) {
     m.addControl(new maplibregl.ScaleControl(), "bottom-left");
     m.on("click", (e) => click.current?.(e.lngLat.lng, e.lngLat.lat));
     m.on("load", () => {
+      m.addSource("geo", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      m.addLayer({ id: "geo", type: "line", source: "geo", paint: { "line-color": ["get", "color"], "line-width": 2 } });
       m.addSource("line", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "line", type: "line", source: "line", paint: { "line-color": "#DAB66B", "line-width": 2.5 } });
       m.addLayer({ id: "pts", type: "circle", source: "line", paint: { "circle-radius": 4, "circle-color": "#DAB66B" } });
@@ -81,12 +84,17 @@ export default function MapCanvas(p: Props) {
       const src = m.getSource(id) as maplibregl.ImageSource | undefined;
       if (!src) {
         m.addSource(id, { type: "image", url: im.url, coordinates: coords });
-        m.addLayer({ id, type: "raster", source: id, paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, "line");
+        m.addLayer({ id, type: "raster", source: id, paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, "geo");
       } else if ((src as any).url !== im.url) src.updateImage({ url: im.url, coordinates: coords });
       m.setPaintProperty(id, "raster-opacity", im.opacity);
-      m.moveLayer(id, "line");
+      m.moveLayer(id, "geo");
     }
   }, [ready, p.images, p.corners]);
+
+  useEffect(() => {
+    if (!ready) return;
+    (map.current!.getSource("geo") as maplibregl.GeoJSONSource).setData(p.geo ?? { type: "FeatureCollection", features: [] });
+  }, [ready, p.geo]);
 
   useEffect(() => {
     if (!ready) return;

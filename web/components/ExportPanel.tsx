@@ -25,9 +25,10 @@ export default function ExportPanel({ ds, classes, mapPng }: { ds: Dataset; clas
     if (!w) return;
     w.document.write("<p>…</p>");
     const pre = ds.source === "precomputed";
-    const [meta, prov, val, thermal, events] = await Promise.all([pre ? json<any>(`/data/${ds.id}/meta.json`) : null,
+    const [meta, prov, val, thermal, events, coast, water] = await Promise.all([pre ? json<any>(`/data/${ds.id}/meta.json`) : null,
       pre ? json<any>(`/downloads/${ds.id}/provenance.json`) : null, json<any>("/data/validation.json").catch(() => null),
-      pre ? json<any>(`/data/${ds.id}/thermal.json`).catch(() => null) : null, pre ? json<any>(`/data/${ds.id}/events.json`).catch(() => null) : null]);
+      pre ? json<any>(`/data/${ds.id}/thermal.json`).catch(() => null) : null, pre ? json<any>(`/data/${ds.id}/events.json`).catch(() => null) : null,
+      pre ? json<any>(`/data/${ds.id}/coast.json`).catch(() => null) : null, pre ? json<any>(`/data/${ds.id}/water.json`).catch(() => null) : null]);
     const n2 = (x: number | null) => (x === null ? "-" : x.toFixed(2));
     const first = ds.perYear[0], last = ds.perYear[ds.perYear.length - 1];
     const [a, b] = await Promise.all([ds.load(first.year), ds.load(last.year)]);
@@ -57,13 +58,17 @@ export default function ExportPanel({ ds, classes, mapPng }: { ds: Dataset; clas
         tbl(["Year", "SUHI °C (median)", "IQR", "Images", "Per-pixel uncertainty K"], thermal.years.map((y: any) => [y.year, n2(y.suhi_median), `${n2(y.suhi_q25)} - ${n2(y.suhi_q75)}`, y.suhi_scenes, n2(y.sigma_k)])) : "<p>Not computed for this area.</p>"),
       sec(19, "Change events (candidates, not verified)", events ? `<p>${events.method.total_events} events, ${events.method.total_area_ha} ha. Ten largest:</p>` +
         tbl(["#", "Transition", "ha", "Interval", "Confidence"], events.features.slice(0, 10).map((f: any) => [f.properties.id, `${classes[f.properties.from_id].en} to ${classes[f.properties.to_id].en}`, f.properties.area_ha, `${f.properties.last_before}-${f.properties.first_after}`, f.properties.confidence])) : "<p>Not computed for this area.</p>"),
+      sec(20, "Shoreline change (optical composites, tide not corrected)", coast ? `<p>${esc(coast.method)}. Lost to sea ${coast.summary.lost_ha} ha, new land ${coast.summary.gained_ha} ha, water cut off from the sea ${coast.summary.enclosed_ha} ha, ponds opened to the sea ${coast.summary.opened_ha} ha. Transects: ${coast.summary.retreat} retreating, ${coast.summary.advance} advancing (${coast.summary.advance_engineered} onto embankment or fill), ${coast.summary.stable} stable.</p>` + (coast.note ? `<p>${esc(coast.note.en)}</p>` : "") : "<p>Not computed for this area.</p>"),
+      sec(21, "Water-like surface from Sentinel-1 (not a verified flood map)", water ? `<p>${esc(water.source)}. ${esc(water.method)}. Smooth surfaces can look like water and floods between buildings are often missed.</p>` +
+        tbl(["Year", "Permanent ha", "Sometimes ha", "Wet season ha", "New since first year ha", "Images wet/dry"], water.years.map((y: any) => [y.year, y.area_ha.permanent, y.area_ha.sometimes, y.area_ha.wet_season, y.new_since_first_ha, `${y.wet.scenes.length}/${y.dry.scenes.length}`])) : "<p>Not computed for this area.</p>"),
     ].join("");
     w.document.open();
     w.document.write(`<!doctype html><meta charset="utf-8"><title>Report ${esc(ds.name)}</title><style>body{font:13px system-ui;max-width:900px;margin:24px auto;color:#111}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:2px 6px}pre{white-space:pre-wrap;font-size:11px}figure{display:inline-block;margin:4px}</style><button onclick="print()">Print / Save as PDF</button>${html}`);
     w.document.close();
   }
 
-  const files = ["change_events.geojson", "change_events.gpkg", ...ds.years.map((y) => `lst_celsius_${y}.tif`), "provenance.json", "stac_item.json", "statistics.xlsx", "change_polygons.geojson", "change_polygons.gpkg", "change_polygons.parquet", "change_polygons_shp.zip", "change_persistent.tif", "change_vector_magnitude.tif",
+  const lowland = ["semarang", "demak", "jakarta"].includes(ds.id);   // cases with coast and radar products
+  const files = [...(lowland ? ["shorelines.geojson", ...ds.years.map((y) => `radar_water_${y}.tif`)] : []), "change_events.geojson", "change_events.gpkg", ...ds.years.map((y) => `lst_celsius_${y}.tif`), "provenance.json", "stac_item.json", "statistics.xlsx", "change_polygons.geojson", "change_polygons.gpkg", "change_polygons.parquet", "change_polygons_shp.zip", "change_persistent.tif", "change_vector_magnitude.tif",
     ...ds.years.flatMap((y) => [`landcover_${y}.tif`, `confidence_${y}.tif`])];
   return (<div>
     <h2>{t("Laporan ilmiah", "Scientific report")}</h2>

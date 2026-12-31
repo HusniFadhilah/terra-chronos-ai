@@ -8,7 +8,7 @@
 | AWS Terrain Tiles (Terrarium) | **Yes – 3D and profiles** | ~30 m source over Indonesia | Open data, attribution | Not a high-accuracy DEM |
 | OpenStreetMap Nominatim | Yes – place search | – | ODbL; usage policy, low volume only | |
 | Landsat 8/9 C2 L2 surface temperature (Microsoft Planetary Computer) | **Yes – analysis** (five case studies) | ~100 m native thermal, delivered at 30 m | Free; anonymous short-lived token; USGS public domain | Surface temperature, not air temperature; QA_PIXEL cloud mask with 2 px dilation |
-| Sentinel-1 GRD | Not integrated | 10 m | Free (Copernicus) | SAR would help in cloudy seasons |
+| Sentinel-1 RTC (IW, VV) | Used for water-like surface (Semarang, Demak, Jakarta) | 10 m pixels | Copernicus Sentinel data; RTC processing by Microsoft Planetary Computer (collection `sentinel-1-rtc`, anonymous token) | 5×5 median, fixed −15 dB; smooth surfaces look like water, wind-roughened water and flooding between buildings are missed |
 | Landsat 4–7, optical bands | Not integrated | 30 m | Free (USGS) | Needed for pre-2017 history |
 | PIKSEL (BIG) | Not integrated | – | https://piksel.big.go.id, launched 2026-08-18 | Public API terms not reviewed |
 | Planet NICFI basemaps | Not integrated | <5 m | The NICFI programme has ended; Planet now offers a low-cost, non-commercial "Tropical Forest Observatory" | Not free-first |

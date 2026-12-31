@@ -31,6 +31,16 @@ with sync_playwright() as p:
     btn("Suhu").click(); btn("Peta anomali suhu").click(); shot("heat")
     assert "SUHI" in aside()
 
+    btn("Pantai").click(); pg.wait_for_selector("text=Daratan hilang jadi laut", timeout=30000); pg.wait_for_timeout(3000); shot("coast")
+    pg.locator("select[aria-label='Study area']").select_option("demak"); pg.wait_for_selector("text=Pantai Sayung terpecah", timeout=30000)
+    pg.wait_for_timeout(5000); shot("coast_demak")
+    pg.locator("aside tbody tr button").first.click(); pg.wait_for_timeout(4000); shot("coast_demak_transect")
+    btn("Genangan").click(); pg.wait_for_selector("text=Citra radar yang dipakai", timeout=30000); pg.wait_for_timeout(5000); shot("water_demak")
+    assert "bukan peta banjir" in aside()
+    pg.locator("select[aria-label='Study area']").select_option("dieng"); pg.wait_for_timeout(4000)
+    space("Lingkungan"); btn("Pantai").click(); pg.wait_for_selector("text=hanya untuk studi kasus pesisir", timeout=30000)
+    pg.locator("select[aria-label='Study area']").select_option("semarang"); pg.wait_for_timeout(4000)
+
     space("Validasi"); pg.wait_for_timeout(1500)
     btn("Buat sampel baru").click()
     for _ in range(12):
@@ -60,11 +70,12 @@ with sync_playwright() as p:
     with ctx.expect_page() as rp:
         btn("Buat laporan (cetak ke PDF)").click()
     rep = rp.value
-    rep.wait_for_selector("text=19. Change events", timeout=60000)
+    rep.wait_for_selector("text=21. Water-like surface", timeout=60000)
     rep.screenshot(path=shots / "report.png", full_page=True)
 
     pg.set_viewport_size(dict(width=390, height=800))
     space("Perubahan"); btn("Peristiwa").click(); pg.wait_for_timeout(2500); shot("mobile_events")
     space("Lingkungan"); shot("mobile_landscape")
+    btn("Pantai").click(); pg.wait_for_timeout(2500); shot("mobile_coast")
     b.close()
 print("console errors:", len(errors)); print("\n".join(errors[:20]))
