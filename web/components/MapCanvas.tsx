@@ -29,16 +29,24 @@ export default function MapCanvas(p: Props) {
   click.current = p.onClick;
   const marker = useRef<maplibregl.Marker | null>(null);
   const [ready, setReady] = useState(false);
+  const [noGl, setNoGl] = useState(false);
 
   useEffect(() => {
-    const m = new maplibregl.Map({
+    let m: maplibregl.Map;
+    try {
+      m = new maplibregl.Map({
       container: el.current!, center: p.center, zoom: 11.6, maxPitch: 75, preserveDrawingBuffer: true,
       style: { version: 8, sources: {
         base: { type: "raster", tiles: [ESRI], tileSize: 256, maxzoom: 18, attribution: ATTR },
         dem: { type: "raster-dem", tiles: [DEM], tileSize: 256, maxzoom: 14, encoding: "terrarium",
           attribution: "Terrain Tiles (SRTM and others) via AWS Open Data" },
       }, layers: [{ id: "base", type: "raster", source: "base" }] },
-    });
+      });
+    } catch (err) {
+      console.warn("MapLibre tidak bisa dijalankan (WebGL tidak tersedia)", err);
+      setNoGl(true);
+      return;
+    }
     map.current = m;
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     m.addControl(new maplibregl.FullscreenControl(), "top-right");
@@ -100,7 +108,24 @@ export default function MapCanvas(p: Props) {
     else { m.setTerrain(null); if (m.getPitch() > 0) m.easeTo({ pitch: 0, bearing: 0 }); }
   }, [ready, p.terrain]);
 
-  return (<div className="mapwrap"><div ref={el} style={{ position: "absolute", inset: 0 }} />{p.children}</div>);
+  return (
+    <div className="mapwrap">
+      <div ref={el} style={{ position: "absolute", inset: 0 }} />
+      {noGl && (
+        <div style={{ position: "absolute", inset: 0 }}>
+          {p.images.map((im) => (
+            <img key={im.id} src={im.url} alt={`Lapisan ${im.id}`}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: im.opacity, imageRendering: "pixelated" }} />
+          ))}
+          <p role="status" style={{ position: "absolute", left: 8, right: 8, bottom: 8, margin: 0, padding: "6px 10px", borderRadius: 8, fontSize: 12, background: "rgba(7,21,33,.85)", color: "#F5F8FF" }}>
+            WebGL tidak tersedia: citra ditampilkan sebagai gambar statis. Peta dasar, zoom, klik piksel, pengukuran, dan 3D butuh WebGL.
+            <br />WebGL is unavailable: static images only.
+          </p>
+        </div>
+      )}
+      {p.children}
+    </div>
+  );
 }
 
 /** Keep two maps on the same camera. */
