@@ -1,6 +1,8 @@
 # TERRA CHRONOS AI
 **See the Earth Change. Understand Why.**
 
+Live demo: https://terra-chronos-ai.vercel.app (the interactive map needs WebGL; without it the layers are shown as static images).
+
 Land cover mapping and change detection from real Sentinel-2 imagery, with uncertainty and provenance.
 Case studies: Semarang, IKN (East Kalimantan), Dieng Plateau, coastal Demak, Jakarta; 2019–2026.
 
